@@ -1,0 +1,38 @@
+name: Modulo3 Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Version
+        uses: actions/checkout@v5
+
+      - name: Java Setup
+        uses: actions/setup-java@v2
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - name: Wrapper Download
+        run: mvn -N io.takari:maven:wrapper -Dmaven=3.9.9
+
+      - name: Project Build
+        run: mvn clean install -Dmaven.test.skip
+
+      - name: Dockerhub Integration
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Image Build
+        run: docker build -t jliadias/module3:latest .
+
+      - name: Dockerhub Deploy
+        run: docker push jliadias/module3:latest
